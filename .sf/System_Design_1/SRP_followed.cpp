@@ -1,89 +1,62 @@
 #include <iostream>
 #include <vector>
-
 using namespace std;
 
-// Product class representing any item in eCommerce.
-class Product {
+class Product{
 public:
     string name;
-    double price;
+    int price;
 
-    Product(string name, double price) {
-        this->name = name;
-        this->price = price;
+    Product(string name,int price){
+        this->name=name;
+        this->price=price;
     }
+
 };
-
-//1. ShoppingCart: Only responsible for Cart related business logic.
-class ShoppingCart {
+class ShoppingCart{
 private:
-    vector<Product*> products; // Store heap-allocated products
-
+    vector<Product*>products;
 public:
-    void addProduct(Product* p) { 
+    void addProduct(Product* p){
         products.push_back(p);
+     }
+
+    const vector<Product*>& getProducts(){
+        return products;
     }
 
-    const vector<Product*>& getProducts() { 
-        return products;
-    } 
-
-    //Calculates total price in cart.
-    double calculateTotal() {
-        double total = 0;
-        for (auto p : products) {
-            total += p->price;
+    double calcTotal(){
+        double total=0;
+        for(auto &p:products){
+            total+=p->price;
         }
         return total;
+
     }
+
 };
-
-// 2. ShoppingCartPrinter: Only responsible for printing invoices
-class ShoppingCartPrinter {
+class InvoicePrinter{
 private:
-    ShoppingCart* cart; 
-
+     ShoppingCart* cart;
 public:
-    ShoppingCartPrinter(ShoppingCart* cart) { 
-        this->cart = cart; 
-    }
+    InvoicePrinter(ShoppingCart* cart){
+        this->cart=cart;
 
-    void printInvoice() {
-        cout << "Shopping Cart Invoice:\n";
+    }
+    
+
+     void printInvoice(ShoppingCart* cart){
         for (auto p : cart->getProducts()) {
             cout << p->name << " - Rs " << p->price << endl;
         }
-        cout << "Total: Rs " << cart->calculateTotal() << endl;
-    }
+        cout << "Total: Rs " << cart->calcTotal() << endl;
+
+     }
 };
-
-// 3. ShoppingCartStorage: Only responsible for saving cart to DB
-class ShoppingCartStorage {
-private:
-    ShoppingCart* cart; 
-
-public:
-    ShoppingCartStorage(ShoppingCart* cart) { 
-        this->cart = cart; 
-    }
-
-    void saveToDatabase() {
-        cout << "Saving shopping cart to database..." << endl;
-    }
-};
-
-int main() {
-    ShoppingCart* cart = new ShoppingCart();
-
-    cart->addProduct(new Product("Laptop", 50000));
-    cart->addProduct(new Product("Mouse", 2000));
-
-    ShoppingCartPrinter* printer = new ShoppingCartPrinter(cart);
-    printer->printInvoice();
-
-    ShoppingCartStorage* db = new ShoppingCartStorage(cart);
-    db->saveToDatabase();
-
-    return 0;
+int main(){
+    ShoppingCart* cart=new ShoppingCart();
+    cart->addProduct(new Product("Maggie",120));
+    cart->addProduct(new Product("Milk",50));
+    InvoicePrinter* print=new InvoicePrinter(cart);
+    print->printInvoice(cart);
 }
